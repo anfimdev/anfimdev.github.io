@@ -63,14 +63,14 @@ function renderSocials() {
       }">
         <div class="social-left">
           <div class="social-icon-box">
-            <span class="material-symbols-rounded">${item.icon}</span>
+            <span class="material-symbols-rounded" aria-hidden="true">${item.icon}</span>
           </div>
           <div class="social-info">
-            <h4>${item.title}</h4>
+            <h3>${item.title}</h3>
             <span>${item.handle}</span>
           </div>
         </div>
-        <span class="material-symbols-rounded">arrow_outward</span>
+        <span class="material-symbols-rounded social-arrow" aria-hidden="true">arrow_outward</span>
       </a>
     `
     )
@@ -87,7 +87,7 @@ function renderProjects() {
         .map(
           (h) => `
           <li>
-            <span class="material-symbols-rounded">check_circle</span>
+            <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
             <span>${h}</span>
           </li>`
         )
@@ -98,11 +98,11 @@ function renderProjects() {
         .join("");
 
       return `
-        <article class="md-card project-card-featured">
-          <div>
+        <article class="md-surface md-surface-elevated project-card-featured">
+          <div class="project-content">
             <div class="project-badge-row">
               <span class="project-badge">
-                <span class="material-symbols-rounded" style="font-size:15px">verified</span>
+                <span class="material-symbols-rounded" aria-hidden="true">verified</span>
                 ${p.badge}
               </span>
               <span class="project-meta-pill">${p.language}</span>
@@ -118,13 +118,13 @@ function renderProjects() {
 
             <div class="project-actions">
               <a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-filled">
-                <span class="material-symbols-rounded">open_in_new</span>
+                <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
                 <span>Открыть на GitHub</span>
               </a>
               ${
                 p.releasesUrl
                   ? `<a href="${p.releasesUrl}" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-tonal">
-                      <span class="material-symbols-rounded">download</span>
+                      <span class="material-symbols-rounded" aria-hidden="true">download</span>
                       <span>Релизы / APK</span>
                     </a>`
                   : ""
@@ -132,22 +132,18 @@ function renderProjects() {
             </div>
           </div>
 
-          <div class="project-preview-panel" aria-hidden="true">
-            <div class="terminal-top">
-              <div class="terminal-dots">
-                <span></span><span></span><span></span>
-              </div>
-              <span>${p.title} · ModuleEngine.kt</span>
+          <div class="project-code-surface" aria-hidden="true">
+            <div class="code-header">
+              <span class="code-filename">${p.title} · ModuleEngine.kt</span>
+              <span class="code-lang">KOTLIN</span>
             </div>
-            <div class="code-lines">
-              <div><span class="c">// Local-First Encrypted Forensic Vault</span></div>
-              <div><span class="k">object</span> SpiderPulseVault {</div>
-              <div>&nbsp;&nbsp;<span class="k">val</span> cipher = <span class="s">"AES/GCM/NoPadding"</span></div>
-              <div>&nbsp;&nbsp;<span class="k">val</span> keySize = <span class="s">256</span></div>
-              <div>&nbsp;&nbsp;<span class="k">val</span> uiTheme = <span class="s">"MaterialDesign3.DynamicDark"</span></div>
-              <div>&nbsp;&nbsp;<span class="k">fun</span> verifyIntegrity(): Boolean = <span class="s">true</span></div>
-              <div>}</div>
-            </div>
+            <pre class="code-lines"><code><span class="c">// Local-First Encrypted Forensic Vault</span>
+<span class="k">object</span> SpiderPulseVault {
+  <span class="k">val</span> cipher = <span class="s">"AES/GCM/NoPadding"</span>
+  <span class="k">val</span> keySize = <span class="s">256</span>
+  <span class="k">val</span> uiTheme = <span class="s">"MaterialDesign3.MonochromeDark"</span>
+  <span class="k">fun</span> verifyIntegrity(): Boolean = <span class="s">true</span>
+}</code></pre>
           </div>
         </article>
       `;
@@ -155,37 +151,19 @@ function renderProjects() {
     .join("");
 
   const upcomingHtml = `
-    <div class="md-card project-card-upcoming">
+    <div class="md-surface project-card-upcoming">
       <div>
         <h4>Новые релизы и инструменты в разработке</h4>
         <p>Следующие проекты скоро появятся здесь и в профиле GitHub.</p>
       </div>
       <a href="https://github.com/${SITE_CONFIG.githubUser}" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-outlined md-btn-sm">
-        <span class="material-symbols-rounded" style="font-size:18px">code</span>
+        <span class="material-symbols-rounded" aria-hidden="true">code</span>
         <span>Следить на GitHub</span>
       </a>
     </div>
   `;
 
   container.innerHTML = cardsHtml + upcomingHtml;
-}
-
-function initThemeSwitcher() {
-  const savedTheme = localStorage.getItem("anfim_md3_theme") || "blue";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-
-  const buttons = document.querySelectorAll("[data-set-theme]");
-  buttons.forEach((btn) => {
-    btn.classList.toggle("active", btn.getAttribute("data-set-theme") === savedTheme);
-
-    btn.addEventListener("click", () => {
-      const theme = btn.getAttribute("data-set-theme");
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("anfim_md3_theme", theme);
-
-      buttons.forEach((b) => b.classList.toggle("active", b === btn));
-    });
-  });
 }
 
 let snackbarTimer = null;
@@ -200,46 +178,103 @@ function showSnackbar(message) {
   clearTimeout(snackbarTimer);
   snackbarTimer = setTimeout(() => {
     snackbar.classList.remove("show");
-  }, 2800);
+  }, 2600);
 }
 
 function initCopyButton() {
   const btn = document.getElementById("copy-tg-btn");
+  const iconEl = document.getElementById("copy-tg-icon");
+  const labelEl = document.getElementById("copy-tg-label");
   if (!btn) return;
+
+  let resetTimer = null;
 
   btn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(SITE_CONFIG.telegramHandle);
-      showSnackbar(`Контакт ${SITE_CONFIG.telegramHandle} скопирован!`);
+      showSnackbar(`Контакт ${SITE_CONFIG.telegramHandle} скопирован`);
+      if (iconEl && labelEl) {
+        iconEl.textContent = "check";
+        labelEl.textContent = "Скопировано";
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          iconEl.textContent = "content_copy";
+          labelEl.textContent = `Скопировать ${SITE_CONFIG.telegramHandle}`;
+        }, 2000);
+      }
     } catch {
       showSnackbar(`Telegram: ${SITE_CONFIG.telegramHandle}`);
     }
   });
 }
 
-function initScrollSpy() {
-  const sections = document.querySelectorAll("main section[id]");
-  const navLinks = document.querySelectorAll(".nav-link");
+function initNavigation() {
+  const sections = Array.from(document.querySelectorAll("main section[id]"));
+  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+  const indicator = document.querySelector(".nav-indicator");
+  const track = document.querySelector(".nav-track");
 
-  window.addEventListener(
-    "scroll",
-    () => {
-      let currentId = "top";
-      const scrollY = window.scrollY + 180;
+  function moveIndicator(activeLink) {
+    if (!indicator || !track || !activeLink) return;
+    const trackRect = track.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    if (linkRect.width === 0) return;
 
+    indicator.style.width = `${linkRect.width}px`;
+    indicator.style.transform = `translateX(${linkRect.left - trackRect.left}px)`;
+    indicator.classList.add("ready");
+  }
+
+  function setActive(id) {
+    let matched = navLinks[0];
+    navLinks.forEach((link) => {
+      const href = link.getAttribute("href").replace("#", "");
+      const isMatch = href === id;
+      link.classList.toggle("active", isMatch);
+      if (isMatch) matched = link;
+    });
+    moveIndicator(matched);
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      const id = link.getAttribute("href").replace("#", "");
+      setActive(id);
+    });
+  });
+
+  function onScroll() {
+    let currentId = "top";
+    const scrollY = window.scrollY + 180;
+
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+      currentId = sections[sections.length - 1]?.getAttribute("id") || "top";
+    } else {
       sections.forEach((sec) => {
         if (scrollY >= sec.offsetTop) {
           currentId = sec.getAttribute("id");
         }
       });
+    }
 
-      navLinks.forEach((link) => {
-        const href = link.getAttribute("href").replace("#", "");
-        link.classList.toggle("active", href === currentId);
-      });
-    },
-    { passive: true }
-  );
+    setActive(currentId);
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => {
+    const active = document.querySelector(".nav-link.active");
+    moveIndicator(active);
+  });
+
+  requestAnimationFrame(() => {
+    moveIndicator(document.querySelector(".nav-link.active"));
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      moveIndicator(document.querySelector(".nav-link.active"));
+    });
+  }
 }
 
 async function fetchGitHubStats() {
@@ -269,8 +304,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderProjects();
   renderSocials();
-  initThemeSwitcher();
   initCopyButton();
-  initScrollSpy();
+  initNavigation();
   fetchGitHubStats();
 });
