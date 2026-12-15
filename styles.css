@@ -123,6 +123,109 @@ a {
 }
 
 /* ==========================================================================
+   Monochrome Boot Entrance Overlay (GPU composite-only: transform & opacity)
+   ========================================================================== */
+body.is-booting {
+  overflow: hidden;
+}
+
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: var(--md-bg);
+  color: var(--md-on-surface);
+  display: flex;
+  justify-content: center;
+  padding: 56px 24px 24px;
+  user-select: none;
+  cursor: pointer;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: transform 380ms var(--ease-out), opacity 340ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.boot-screen.boot-exit {
+  opacity: 0;
+  transform: translate3d(0, -22px, 0);
+  pointer-events: none;
+}
+
+.boot-screen.boot-done {
+  display: none;
+}
+
+.boot-inner {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.boot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--md-on-surface-variant);
+  padding-bottom: 14px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--md-outline-variant);
+  font-weight: 600;
+}
+
+.boot-skip-hint {
+  font-size: 0.72rem;
+  color: #8a8a8a;
+  font-weight: 400;
+}
+
+.boot-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@keyframes bootLineIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.boot-line {
+  color: var(--md-on-surface-variant);
+  animation: bootLineIn 220ms var(--ease-out) both;
+}
+
+.boot-ok {
+  color: var(--md-primary);
+  font-weight: 600;
+}
+
+.boot-ready {
+  margin-top: 20px;
+  color: var(--md-primary);
+  font-weight: 600;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+.boot-ready.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
    Floating MD3 Top Navigation Bar
    ========================================================================== */
 .top-nav-wrapper {
@@ -246,6 +349,8 @@ a {
    MD3 Expressive Buttons (with tactile shape-morph on :active)
    ========================================================================== */
 .md-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -265,6 +370,27 @@ a {
               background-color 180ms var(--ease-out),
               border-color 180ms var(--ease-out),
               color 180ms var(--ease-out);
+}
+
+/* GPU-composited MD3 Ripple */
+@keyframes mdRipple {
+  from {
+    opacity: 0.24;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.md-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  transform: scale(0);
+  animation: mdRipple 460ms var(--ease-out) forwards;
 }
 
 .md-btn .material-symbols-rounded {
@@ -391,22 +517,40 @@ a {
 }
 
 /* ==========================================================================
-   Open-Canvas MD3 Expressive Hero
+   Open-Canvas MD3 Expressive Hero & Choreographed Scroll Reveals
    ========================================================================== */
 @keyframes heroReveal {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .hero-reveal {
-  animation: heroReveal 500ms var(--ease-out) both;
+  animation: heroReveal 480ms var(--ease-out) both;
   animation-delay: var(--reveal-delay, 0ms);
+}
+
+body.is-booting .hero-reveal {
+  animation: none;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+/* One-shot IntersectionObserver scroll reveal (composite-only) */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.99);
+  transition: transform 460ms var(--ease-out), opacity 420ms var(--ease-out);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .hero-section {
@@ -974,6 +1118,8 @@ a {
 }
 
 .social-tile {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1240,6 +1386,20 @@ a {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .boot-screen {
+    display: none !important;
+  }
+
+  body.is-booting {
+    overflow: auto;
+  }
+
+  body.is-booting .hero-reveal,
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   *,

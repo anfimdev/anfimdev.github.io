@@ -3,6 +3,134 @@ const SITE_CONFIG = {
   githubRepo: "kernelhistory/SpiderPulse"
 };
 
+const BOOT_SEQUENCE = [
+  "Started Material 3 Monochrome UI Engine.",
+  "Mounted AES-256-GCM Local-First Vault.",
+  "Initialized SpiderPulse OSINT & Forensic modules.",
+  "Verified Zero-Trust storage integrity (0 trackers).",
+  "Loaded anfim.io workspace & interaction layer."
+];
+
+function initBootScreen() {
+  const screen = document.getElementById("boot-screen");
+  const linesEl = document.getElementById("boot-lines");
+  const readyEl = document.getElementById("boot-ready");
+
+  if (!screen || !linesEl) {
+    document.body.classList.remove("is-booting");
+    return;
+  }
+
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced) {
+    screen.classList.add("boot-done");
+    document.body.classList.remove("is-booting");
+    return;
+  }
+
+  let finished = false;
+  let lineIndex = 0;
+  let intervalId = null;
+  let finishTimer = null;
+
+  function dismissBoot() {
+    if (finished) return;
+    finished = true;
+    clearInterval(intervalId);
+    clearTimeout(finishTimer);
+
+    screen.classList.add("boot-exit");
+    document.body.classList.remove("is-booting");
+
+    const cleanup = () => {
+      screen.classList.add("boot-done");
+    };
+    screen.addEventListener("transitionend", cleanup, { once: true });
+    setTimeout(cleanup, 420);
+  }
+
+  function pushNextLine() {
+    if (finished) return;
+    if (lineIndex < BOOT_SEQUENCE.length) {
+      const row = document.createElement("div");
+      row.className = "boot-line";
+      row.innerHTML = `<span class="boot-ok">[  OK  ]</span> ${BOOT_SEQUENCE[lineIndex]}`;
+      linesEl.appendChild(row);
+      lineIndex++;
+    } else {
+      clearInterval(intervalId);
+      if (readyEl) readyEl.classList.add("visible");
+      finishTimer = setTimeout(dismissBoot, 260);
+    }
+  }
+
+  /* Push first line immediately so screen is never blank */
+  pushNextLine();
+  intervalId = setInterval(pushNextLine, 115);
+
+  /* Click or press any key to skip immediately */
+  screen.addEventListener("click", dismissBoot, { once: true });
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
+        dismissBoot();
+      }
+    },
+    { once: true }
+  );
+}
+
+/* One-shot IntersectionObserver for smooth GPU-only scroll reveals */
+function initScrollReveals() {
+  const targets = Array.from(document.querySelectorAll(".scroll-reveal"));
+  if (!targets.length) return;
+
+  if (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    typeof IntersectionObserver === "undefined"
+  ) {
+    targets.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -32px 0px" }
+  );
+
+  targets.forEach((el) => observer.observe(el));
+}
+
+/* Lightweight GPU-composited MD3 Ripple on buttons & social tiles */
+function initRipples() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  document.addEventListener("pointerdown", (e) => {
+    const target = e.target.closest(".md-btn, .social-tile");
+    if (!target) return;
+
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 1.65;
+    const ripple = document.createElement("span");
+    ripple.className = "md-ripple";
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+    ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+    target.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+  });
+}
+
 /* Sliding indicator helper for MD3 segmented controls & top navigation */
 function positionIndicator(container, indicator, activeEl) {
   if (!container || !indicator || !activeEl) return;
@@ -203,6 +331,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+  initBootScreen();
+  initScrollReveals();
+  initRipples();
   initNavigation();
   initDevicePreviewTabs();
   initStackFilter();

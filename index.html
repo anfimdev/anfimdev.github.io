@@ -21,7 +21,19 @@
 
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
+<body class="is-booting">
+
+  <!-- Monochrome Linux-style Boot Entrance Overlay (click or press any key to skip) -->
+  <div id="boot-screen" class="boot-screen" role="status" aria-live="polite" aria-label="Загрузка интерфейса anfim.io">
+    <div class="boot-inner mono">
+      <div class="boot-header">
+        <span>anfim-kernel 6.12-lts · local-first</span>
+        <span class="boot-skip-hint">click / esc to skip</span>
+      </div>
+      <div id="boot-lines" class="boot-lines"></div>
+      <div id="boot-ready" class="boot-ready" aria-hidden="true">Booting anfim.io interface...</div>
+    </div>
+  </div>
 
   <div class="top-nav-wrapper">
     <header class="top-nav" role="banner">
@@ -97,8 +109,8 @@
       </div>
 
       <!-- MD3 Expressive 4-Pillar Bento Strip -->
-      <div class="pillars-grid hero-reveal" style="--reveal-delay: 180ms">
-        <div class="pillar-tile pillar-inverted">
+      <div class="pillars-grid">
+        <div class="pillar-tile pillar-inverted hero-reveal" style="--reveal-delay: 170ms">
           <div class="pillar-top">
             <span class="material-symbols-rounded" aria-hidden="true">android</span>
             <span class="pillar-tag mono">NATIVE</span>
@@ -109,7 +121,7 @@
           </div>
         </div>
 
-        <div class="pillar-tile">
+        <div class="pillar-tile hero-reveal" style="--reveal-delay: 215ms">
           <div class="pillar-top">
             <span class="material-symbols-rounded" aria-hidden="true">encrypted</span>
             <span class="pillar-tag mono">CRYPTO</span>
@@ -120,7 +132,7 @@
           </div>
         </div>
 
-        <div class="pillar-tile">
+        <div class="pillar-tile hero-reveal" style="--reveal-delay: 255ms">
           <div class="pillar-top">
             <span class="material-symbols-rounded" aria-hidden="true">offline_pin</span>
             <span class="pillar-tag mono">PRIVACY</span>
@@ -131,7 +143,7 @@
           </div>
         </div>
 
-        <div class="pillar-tile">
+        <div class="pillar-tile hero-reveal" style="--reveal-delay: 290ms">
           <div class="pillar-top">
             <span class="material-symbols-rounded" aria-hidden="true">terminal</span>
             <span class="pillar-tag mono">TOOLS</span>
@@ -145,7 +157,7 @@
     </section>
 
     <!-- Featured Project: Interactive MD3 Showcase -->
-    <section id="projects" class="section" aria-labelledby="projects-heading">
+    <section id="projects" class="section scroll-reveal" aria-labelledby="projects-heading">
       <div class="section-header">
         <h2 id="projects-heading" class="section-title">Избранный проект</h2>
         <p class="section-desc">Открытые разработки и прикладные инструменты.</p>
@@ -297,7 +309,7 @@
     </section>
 
     <!-- Tech Stack with Interactive MD3 Segmented Control -->
-    <section id="stack" class="section" aria-labelledby="stack-heading">
+    <section id="stack" class="section scroll-reveal" aria-labelledby="stack-heading">
       <div class="section-header section-header-row">
         <div>
           <h2 id="stack-heading" class="section-title">Инженерный стек и подход</h2>
@@ -365,7 +377,7 @@
     </section>
 
     <!-- Focus Areas -->
-    <section id="focus" class="section" aria-labelledby="focus-heading">
+    <section id="focus" class="section scroll-reveal" aria-labelledby="focus-heading">
       <div class="section-header">
         <h2 id="focus-heading" class="section-title">Чем я занимаюсь</h2>
         <p class="section-desc">Ключевые направления разработки, архитектуры и исследований.</p>
@@ -411,7 +423,7 @@
     </section>
 
     <!-- Contacts -->
-    <section id="contacts" class="section" aria-labelledby="contacts-heading">
+    <section id="contacts" class="section scroll-reveal" aria-labelledby="contacts-heading">
       <div class="md-surface contacts-card">
         <div class="contacts-header">
           <div>
